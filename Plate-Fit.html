@@ -1,0 +1,104 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plate Fit • 2D placement</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 5%;max-width:1080px;background:#f4f3ea;color:#162e31;font:16px/1.45 system-ui,sans-serif}
+header,nav,.line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #adbcb4;padding-bottom:14px}b{letter-spacing:-1px;font-size:26px}small,summary{font:600 12px monospace;letter-spacing:1px}
+nav{justify-content:flex-start;margin:22px 0;gap:7px}button,input,select{font:inherit;color:inherit;background:white;border:1px solid #ccd0c4;padding:10px;border-radius:8px;min-width:0}button,summary{cursor:pointer}button{border-radius:24px;padding:8px 14px;font-size:14px}button:hover,button.active{background:#163636;color:white}
+main{display:grid;grid-template-columns:1.24fr 1fr;gap:28px;align-items:center}
+figure{margin:0;background:#102e32;border-radius:20px;overflow:hidden;padding:18px;color:#d0ede8}
+svg{display:block;width:100%;max-height:440px}figcaption{font-size:13px;text-align:center}
+.line>*{flex:1}label{display:block;font-size:13px;font-weight:600;margin:6px 0}input,select{display:block;width:100%;margin-top:5px;font-weight:400;font-size:16px}h1{font-size:clamp(26px,4vw,40px);margin:0;letter-spacing:-1px}p{margin:4px 0 16px}footer{margin-top:24px;border-top:1px solid #adbcb4;padding-top:16px;font-size:14px}summary{margin-bottom:12px}pre{white-space:pre-wrap;overflow-wrap:anywhere} [hidden]{display:none}
+@media(max-width:710px){main{grid-template-columns:1fr;gap:14px}svg{max-height:275px}nav{margin:12px 0}header{padding-bottom:8px}body{padding-top:12px}figure{padding:10px}}
+</style>
+<header><b>◩ Plate Fit</b><small>XY / MILLIMETRES</small></header>
+<nav><button>Diagonal fit</button><button>Too wide</button><button>Round brim</button><button>Outline needed</button></nav>
+<main><figure><svg id="plot" viewBox="-125 -125 250 250"></svg><figcaption id="caption"></figcaption></figure>
+<section><small>BEST PLACEMENT</small><h1 id="status"></h1><p id="result"></p>
+<label>Footprint<select id="kind"><option value="rectangle">Solid rectangle</option><option value="disk">Disk</option><option value="envelope">Bounding box only</option></select></label>
+<div class="line"><label>Plate X<input id="a" type="number" step="any"></label><label>Plate Y<input id="b" type="number" step="any"></label></div>
+<div class="line"><label><span id="width">Width</span><input id="w" type="number" step="any"></label><label id="height">Depth<input id="h" type="number" step="any"></label></div>
+<div class="line"><label>Edge per side<input id="e" type="number" step="any"></label><label>Brim radius<input id="r" type="number" step="any"></label></div>
+</section></main>
+<footer><p>Dashed line = usable area after both reserves. Slack is total remaining space on the tighter axis. Check height, clips, purge lines and toolpaths separately in your slicer.</p>
+<details><summary>RULES &amp; KNOLO RECEIPT REFERENCES</summary><p>Each digest identifies a bundled rule query. Run npm test in the package to validate the references. Custom dimensions are calculated on this device and never sent to Knolo.</p><pre id="refs"></pre></details></footer>
+<script>
+// SPDX-License-Identifier: Apache-2.0
+// Inputs share one explicit unit. Edge and brim are radial, per side.
+function fit(job) {
+  const {unit, plate, kind, size, edge, brim} = job
+  const factor=new Map([['mm',1],['cm',10],['in',25.4]]).get(unit)
+  if (!factor) return {status:'ask-units', rules:['units']}
+  if (!['disk','rectangle','envelope'].includes(kind)) throw Error('Unsupported shape')
+  const valid=(n)=>Number.isFinite(n) && n*factor>=0.001 && n*factor<=100000
+  const pair=(a,n)=>Array.isArray(a) && a.length===n && Array.from(a).every(valid)
+  if (!pair(plate,2) || !pair(size,kind==='disk'?1:2) ||
+      ![edge,brim].every(x=>x===0 || valid(x))) throw Error('Invalid dimensions or missing reserve')
+  const [A,B]=plate.map(x=>factor*x)
+  const [w,h=w]=size.map(x=>factor*x)
+  const reserve=(edge+brim)*factor
+  const X=A-2*reserve, Y=B-2*reserve
+  const angles=[0], rules=['units','reserve']
+  if (kind!=='disk') {
+    rules.push('rotation')
+    angles.push(Math.PI/2)
+    if (w!==h) {
+      const q=(X-Y)/(w-h)
+      if (Math.abs(q)<=1) angles.push(Math.acos(q/Math.SQRT2)-Math.PI/4)
+    }
+  }
+  let best
+  for (const t of angles) {
+    const c=Math.cos(t), s=Math.sin(t)
+    const span=[w*c+h*s,w*s+h*c]
+    const slack=[X-span[0],Y-span[1]]
+    const min=Math.min(...slack)
+    if (!best || min>best.min) best={min,slack,span,angle:t*180/Math.PI}
+  }
+  const status=best.min>1e-7 ? 'fits' : best.min>=-1e-7 ? 'review-contact' :
+    kind==='envelope' ? 'check-outline' : 'too-large'
+  return {status, rules, ...best, reserve, plate:[A,B], size:[w,h]}
+}
+
+const proofs={"units": "sha256-bc883cf79b3f0a47e8dc6e2fbe9611ca35b36f86c42bfddf23a15764b6090e41", "reserve": "sha256-d0b2ce4624495a553eea99fa4726f28e7d4a5ca049394f76c7c16c8415f86a2e", "rotation": "sha256-57a47da2a6f0f8b60762587e2d8377c095317552522722916a24520bf13478d1"},cases=[
+  {"kind":"rectangle","plate":[180,180],"unit":"mm","size":[210,28],"edge":2,"brim":2,"expected":"fits"},
+  {"kind":"rectangle","plate":[180,180],"unit":"mm","size":[210,40],"edge":2,"brim":2,"expected":"too-large"},
+  {"kind":"disk","plate":[18,18],"unit":"cm","size":[17],"edge":0.2,"brim":0.4,"expected":"too-large"},
+  {"kind":"envelope","plate":[180,180],"unit":"mm","size":[212,44],"edge":2,"brim":2,"expected":"check-outline"},
+  {"kind":"rectangle","plate":[8,6],"unit":"in","size":[6,8],"edge":0,"brim":0,"expected":"review-contact"},
+  {"kind":"disk","plate":[180,180],"size":[17],"edge":0,"brim":0,"expected":"ask-units"}
+]
+
+const $=id=>document.getElementById(id)
+const inputs=['a','b','w','h','e','r']
+function render(){
+ const kind=$('kind').value,disk=kind==='disk'
+ $('width').textContent=disk?'Diameter':'Width'
+ $('height').hidden=disk
+ const [a,b,w,h,e,r]=inputs.map(k=>$(k).valueAsNumber)
+ let v
+ try{v=fit({kind,plate:[a,b],size:disk?[w]:[w,h],unit:'mm',edge:e,brim:r})}
+ catch{$('status').textContent='Check dimensions'; for(const k of ['result','caption','plot','refs']) $(k).textContent='';return}
+ const [x,y]=v.span, rot=v.angle, m=v.reserve
+ const s=204/Math.max(a,b,x,y)
+ const color=v.status==='fits'?'#95f6bd':v.status==='too-large'?'#ff8b67':'#ffce77'
+ const rect=(u,t,fill,attr='')=>'<rect x="'+(-u*s/2)+'" y="'+(-t*s/2)+'" width="'+(u*s)+'" height="'+(t*s)+'" fill="'+fill+'" '+attr+'/>'
+ $('plot').innerHTML='<defs><pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" stroke="#548083" stroke-width=".6" fill="none"/></pattern></defs>'+rect(a,b,'url(#grid)','stroke="#91b3ad"')+
+ (Math.min(a,b)>2*m?rect(a-2*m,b-2*m,'none','stroke="white" stroke-dasharray="3 3" stroke-width=".8"'):'')+
+ '<g stroke="'+color+'" fill-opacity=".72" transform="rotate('+(-rot)+')">'+(disk?'<circle r="'+w*s/2+'" fill="'+color+'"/>':rect(w,h,color))+'</g>'
+ $('status').textContent=({'fits':'Fits','too-large':'Too large','check-outline':'Check actual outline','review-contact':'Touches boundary'})[v.status]
+ $('result').textContent=rot.toFixed(2)+'°  ·  '+v.min.toFixed(2)+' mm slack'
+ $('caption').textContent='Footprint at this angle   '+x.toFixed(2)+' × '+y.toFixed(2)+' mm'
+ $('refs').textContent=v.rules.map(k=>k+' / '+proofs[k]).join('\n\n')
+}
+const buttons=[...document.querySelectorAll('button')]
+function active(i){buttons.forEach((b,j)=>b.classList.toggle('active',i===j))}
+buttons.forEach((b,i)=>b.onclick=()=>{
+ const j=cases[i],f=j.unit==='cm'?10:1
+ $('kind').value=j.kind
+ const values=[...j.plate,j.size[0],j.size[1]??j.size[0],j.edge,j.brim]
+ inputs.forEach((k,n)=>$(k).value=values[n]*f)
+ active(i);render()
+})
+document.addEventListener('input',()=>{active(-1);render()})
+buttons[0].click()
+</script></html>

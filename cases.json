@@ -1,0 +1,8 @@
+[
+  {"kind":"rectangle","plate":[180,180],"unit":"mm","size":[210,28],"edge":2,"brim":2,"expected":"fits"},
+  {"kind":"rectangle","plate":[180,180],"unit":"mm","size":[210,40],"edge":2,"brim":2,"expected":"too-large"},
+  {"kind":"disk","plate":[18,18],"unit":"cm","size":[17],"edge":0.2,"brim":0.4,"expected":"too-large"},
+  {"kind":"envelope","plate":[180,180],"unit":"mm","size":[212,44],"edge":2,"brim":2,"expected":"check-outline"},
+  {"kind":"rectangle","plate":[8,6],"unit":"in","size":[6,8],"edge":0,"brim":0,"expected":"review-contact"},
+  {"kind":"disk","plate":[180,180],"size":[17],"edge":0,"brim":0,"expected":"ask-units"}
+]

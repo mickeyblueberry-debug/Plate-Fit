@@ -1,0 +1,17 @@
+{
+  "name": "plate-fit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node test.js && node receipts.js",
+    "demo": "node scout.mjs",
+    "rebuild": "knolo-box build --config box.json"
+  },
+  "dependencies": {
+    "@knolo/box": "0.1.2",
+    "@knolo/cli": "6.2.11",
+    "@knolo/mcp": "0.2.4"
+  }
+}
