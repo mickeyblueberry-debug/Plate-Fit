@@ -1,0 +1,274 @@
+[
+  {
+    "job": {
+      "kind": "rectangle",
+      "plate": [
+        180,
+        180
+      ],
+      "unit": "mm",
+      "size": [
+        210,
+        28
+      ],
+      "edge": 2,
+      "brim": 2,
+      "expected": "fits"
+    },
+    "status": "fits",
+    "min": 3.7085860776016943,
+    "slack": [
+      3.7085860776016943,
+      3.7085860776017228
+    ],
+    "span": [
+      168.2914139223983,
+      168.29141392239828
+    ],
+    "angle": 45,
+    "reserve": 4,
+    "plate": [
+      180,
+      180
+    ],
+    "size": [
+      210,
+      28
+    ],
+    "evidence": [
+      {
+        "rule": "units",
+        "bundleSha256": "sha256-bc883cf79b3f0a47e8dc6e2fbe9611ca35b36f86c42bfddf23a15764b6090e41"
+      },
+      {
+        "rule": "reserve",
+        "bundleSha256": "sha256-d0b2ce4624495a553eea99fa4726f28e7d4a5ca049394f76c7c16c8415f86a2e"
+      },
+      {
+        "rule": "rotation",
+        "bundleSha256": "sha256-57a47da2a6f0f8b60762587e2d8377c095317552522722916a24520bf13478d1"
+      }
+    ]
+  },
+  {
+    "job": {
+      "kind": "rectangle",
+      "plate": [
+        180,
+        180
+      ],
+      "unit": "mm",
+      "size": [
+        210,
+        40
+      ],
+      "edge": 2,
+      "brim": 2,
+      "expected": "too-large"
+    },
+    "status": "too-large",
+    "min": -4.776695296636888,
+    "slack": [
+      -4.776695296636888,
+      -4.776695296636859
+    ],
+    "span": [
+      176.7766952966369,
+      176.77669529663686
+    ],
+    "angle": 45,
+    "reserve": 4,
+    "plate": [
+      180,
+      180
+    ],
+    "size": [
+      210,
+      40
+    ],
+    "evidence": [
+      {
+        "rule": "units",
+        "bundleSha256": "sha256-bc883cf79b3f0a47e8dc6e2fbe9611ca35b36f86c42bfddf23a15764b6090e41"
+      },
+      {
+        "rule": "reserve",
+        "bundleSha256": "sha256-d0b2ce4624495a553eea99fa4726f28e7d4a5ca049394f76c7c16c8415f86a2e"
+      },
+      {
+        "rule": "rotation",
+        "bundleSha256": "sha256-57a47da2a6f0f8b60762587e2d8377c095317552522722916a24520bf13478d1"
+      }
+    ]
+  },
+  {
+    "job": {
+      "kind": "disk",
+      "plate": [
+        18,
+        18
+      ],
+      "unit": "cm",
+      "size": [
+        17
+      ],
+      "edge": 0.2,
+      "brim": 0.4,
+      "expected": "too-large"
+    },
+    "status": "too-large",
+    "min": -2,
+    "slack": [
+      -2,
+      -2
+    ],
+    "span": [
+      170,
+      170
+    ],
+    "angle": 0,
+    "reserve": 6.000000000000001,
+    "plate": [
+      180,
+      180
+    ],
+    "size": [
+      170,
+      170
+    ],
+    "evidence": [
+      {
+        "rule": "units",
+        "bundleSha256": "sha256-bc883cf79b3f0a47e8dc6e2fbe9611ca35b36f86c42bfddf23a15764b6090e41"
+      },
+      {
+        "rule": "reserve",
+        "bundleSha256": "sha256-d0b2ce4624495a553eea99fa4726f28e7d4a5ca049394f76c7c16c8415f86a2e"
+      }
+    ]
+  },
+  {
+    "job": {
+      "kind": "envelope",
+      "plate": [
+        180,
+        180
+      ],
+      "unit": "mm",
+      "size": [
+        212,
+        44
+      ],
+      "edge": 2,
+      "brim": 2,
+      "expected": "check-outline"
+    },
+    "status": "check-outline",
+    "min": -9.019335983756179,
+    "slack": [
+      -9.019335983756179,
+      -9.01933598375615
+    ],
+    "span": [
+      181.01933598375618,
+      181.01933598375615
+    ],
+    "angle": 45,
+    "reserve": 4,
+    "plate": [
+      180,
+      180
+    ],
+    "size": [
+      212,
+      44
+    ],
+    "evidence": [
+      {
+        "rule": "units",
+        "bundleSha256": "sha256-bc883cf79b3f0a47e8dc6e2fbe9611ca35b36f86c42bfddf23a15764b6090e41"
+      },
+      {
+        "rule": "reserve",
+        "bundleSha256": "sha256-d0b2ce4624495a553eea99fa4726f28e7d4a5ca049394f76c7c16c8415f86a2e"
+      },
+      {
+        "rule": "rotation",
+        "bundleSha256": "sha256-57a47da2a6f0f8b60762587e2d8377c095317552522722916a24520bf13478d1"
+      }
+    ]
+  },
+  {
+    "job": {
+      "kind": "rectangle",
+      "plate": [
+        8,
+        6
+      ],
+      "unit": "in",
+      "size": [
+        6,
+        8
+      ],
+      "edge": 0,
+      "brim": 0,
+      "expected": "review-contact"
+    },
+    "status": "review-contact",
+    "min": 0,
+    "slack": [
+      0,
+      0
+    ],
+    "span": [
+      203.2,
+      152.39999999999998
+    ],
+    "angle": 90,
+    "reserve": 0,
+    "plate": [
+      203.2,
+      152.39999999999998
+    ],
+    "size": [
+      152.39999999999998,
+      203.2
+    ],
+    "evidence": [
+      {
+        "rule": "units",
+        "bundleSha256": "sha256-bc883cf79b3f0a47e8dc6e2fbe9611ca35b36f86c42bfddf23a15764b6090e41"
+      },
+      {
+        "rule": "reserve",
+        "bundleSha256": "sha256-d0b2ce4624495a553eea99fa4726f28e7d4a5ca049394f76c7c16c8415f86a2e"
+      },
+      {
+        "rule": "rotation",
+        "bundleSha256": "sha256-57a47da2a6f0f8b60762587e2d8377c095317552522722916a24520bf13478d1"
+      }
+    ]
+  },
+  {
+    "job": {
+      "kind": "disk",
+      "plate": [
+        180,
+        180
+      ],
+      "size": [
+        17
+      ],
+      "edge": 0,
+      "brim": 0,
+      "expected": "ask-units"
+    },
+    "status": "ask-units",
+    "evidence": [
+      {
+        "rule": "units",
+        "bundleSha256": "sha256-bc883cf79b3f0a47e8dc6e2fbe9611ca35b36f86c42bfddf23a15764b6090e41"
+      }
+    ]
+  }
+]
