@@ -1,0 +1,3 @@
+# Margin budget / Reserva por borde
+Use millimetres. Subtract twice the per-side sum of edge clearance and round brim radius from each plate dimension before testing the bare part. A 170 mm disk on a 180 mm square plate with a 2 mm edge reserve and 4 mm brim per side needs 182 mm. Its diameter is unchanged by rotation. Exactly zero slack means contact with the reserved boundary, so flag for review. A corner keep-out, purge line or irregular plate requires a separate slicer check. A geometric fit alone cannot certify a safe print.
+El margen y el radio del borde de adhesión cuentan a ambos lados. Girar un disco no reduce su diámetro. Revisa las áreas excluidas en el laminador.
